@@ -8,6 +8,32 @@
   "regions": [
     "cdg1"
   ],
+  "functions": {
+    "api/product.js": {
+      "includeFiles": "public/index.html"
+    },
+    "api/picture.js": {
+      "includeFiles": "public/img/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/p/:id",
+      "destination": "/api/product?id=:id"
+    },
+    {
+      "source": "/fr/p/:id",
+      "destination": "/api/product?id=:id&lang=fr"
+    },
+    {
+      "source": "/p/:id/photo.jpg",
+      "destination": "/api/picture?id=:id"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

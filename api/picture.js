@@ -1,0 +1,16 @@
+/* /p/<id>/photo.jpg: the product's main photo as a wide JPEG with the logo, for link previews.
+   The photo sits in the middle because some apps cut the picture to a square. */
+const fs=require('node:fs/promises'),path=require('node:path'),{ready,rpc,URL_}=require('./_lib');
+const ROOT=path.join(__dirname,'../public'),W=1200,H=630,S=540;
+async function photo(p){if(/^img\/[\w-]+\.(webp|png|jpg)$/.test(p||''))return fs.readFile(path.join(ROOT,p));
+ if(p?.startsWith(URL_()+'/storage/v1/object/public/photos/')){const r=await fetch(p,{signal:AbortSignal.timeout(8000)});if(r.ok)return Buffer.from(await r.arrayBuffer())}return fs.readFile(path.join(ROOT,'img/wide.webp'))}
+module.exports=async(req,res)=>{const end=c=>{res.statusCode=c;res.setHeader('Cache-Control','no-store');res.end()};if(!ready())return end(503);
+ try{const p=(await rpc('catalog',{})).products.find(x=>x.id===String(req.query?.id||''));if(!p)return end(404);const sharp=require('sharp'),side=(W-S)/2;
+  const cut=await sharp(await photo(p.photos[0]),{limitInputPixels:4e7}).rotate().resize(S,S,{fit:'cover'}).flatten({background:'#e6e2dc'}).png().toBuffer();
+  const back=await sharp(await sharp(cut).extend({left:side,right:side,extendWith:'copy'}).png().toBuffer()).blur(22).png().toBuffer();
+  /* The photo fades into its own stretched edges, so no line shows. */
+  const fade=Buffer.from(`<svg width="${S}" height="${S}"><linearGradient id="g"><stop offset="0" stop-opacity="0"/><stop offset=".14"/><stop offset=".86"/><stop offset="1" stop-opacity="0"/></linearGradient><rect width="${S}" height="${S}" fill="url(#g)"/></svg>`),soft=await sharp(cut).ensureAlpha().composite([{input:fade,blend:'dest-in'}]).png().toBuffer();
+  const logo=await sharp(await fs.readFile(path.join(ROOT,'img/logo.webp'))).resize(300).png().toBuffer(),h=(await sharp(logo).metadata()).height;
+  const jpg=await sharp({create:{width:W,height:H,channels:3,background:'#16130f'}}).composite([{input:back,left:0,top:0},{input:soft,left:side,top:0},{input:logo,left:(W-300)/2,top:S+Math.round((H-S-h)/2)}]).jpeg({quality:84,mozjpeg:true}).toBuffer();
+  res.statusCode=200;res.setHeader('Content-Type','image/jpeg');res.setHeader('Cache-Control','public, max-age=86400');res.setHeader('Vercel-CDN-Cache-Control','s-maxage=2592000');res.end(jpg)}
+ catch(e){console.error('picture:',e.message);end(502)}};

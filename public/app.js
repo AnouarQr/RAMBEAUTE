@@ -14,7 +14,7 @@ const feeOf=(ls,city)=>{const f=CITY.find(c=>c[1]===city)?.[2]??null;return sumO
 const sumOf=ls=>ls.reduce((s,l)=>s+P[l.id][2]*l.n,0);
 const order=(ls,ref)=>link([t.want,...(ref?[`${F[lang].ref}: ${ref}`]:[]),...ls.map((l,k)=>`${k+1}. ${name(l.id)} × ${l.n} – ${money(P[l.id][2]*l.n)}`),`${t.total}: ${money(sumOf(ls))}`].join('\n'));
 const ids=()=>pick.map((n,k)=>SET[k][n]);
-function draw(l,rest=''){lang=l;document.documentElement.style.overflow='';L=l==='ar'?0:1;t=T[l];const H=document.documentElement;H.lang=l;H.dir=L?'ltr':'rtl';const[body,title]=page(rest);document.title=(title?title+' | ':'')+'RAM LUXE';
+function draw(l,rest=''){lang=l;document.documentElement.style.overflow='';L=l==='ar'?0:1;t=T[l];const H=document.documentElement;H.lang=l;H.dir=L?'ltr':'rtl';canon(rest);const[body,title]=page(rest);document.title=(title?title+' | ':'')+'RAM LUXE';
 $('#app').innerHTML=header(rest)+(body??`<main><section class="look n${SET.length}">
 <div class="say"><h1 tabindex="-1">${t.h}</h1><p>${t.p}</p></div>
 <div class="tiles">${SET.map((s,k)=>`<button class="tile ${k?'':'w'}" data-k="${k}"><img src="${SHOTS[s[pick[k]]][0]}" alt=""><span class="tag"><span></span><span class="sw">${SWAP}</span></span></button>`).join('')}</div>

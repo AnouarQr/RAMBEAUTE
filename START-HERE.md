@@ -12,7 +12,8 @@ The shop is in `public/`, the server in `api/`, the database in `supabase/`. The
 5. **SQL Editor**: paste all of `supabase/3-admin.sql`, press **Run**. This adds products, stock, delivery, settings and the photo storage.
 6. **SQL Editor**: paste all of `supabase/4-orders.sql`, press **Run**. This lets the owner write and correct orders in the panel.
 7. **SQL Editor**: paste all of `supabase/5-tracking.sql`, press **Run**. This lets customers follow their order.
-8. **Authentication > Sign In / Providers**: turn off "Allow new users to sign up".
+8. **SQL Editor**: paste all of `supabase/6-reviews.sql`, press **Run**. This adds reviews and the warning for refused parcels.
+9. **Authentication > Sign In / Providers**: turn off "Allow new users to sign up".
 
 ## 2. Keys
 In **Project Settings** (API Keys and Data API) find these three values:

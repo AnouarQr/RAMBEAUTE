@@ -16,6 +16,7 @@ No framework and no build step: the files in `public/` are what the browser runs
 | `cities` | delivery cities and prices (empty = confirmed by phone) |
 | `settings` | one row: WhatsApp number, texts, category names |
 | `orders` | customer, a copy of the items **with the price at that moment**, fee, total, status |
+| `reviews` | one per product of a delivered order; the owner shows, hides or deletes, never edits |
 | `order_events` | when each order changed status, and where a parcel has reached |
 | `owners` | who may use `/admin` |
 
@@ -32,6 +33,11 @@ Rules the database enforces, whatever the browser sends:
 | `GET /api/catalog` | 200; 502 database unreachable; 503 not configured |
 | `POST /api/orders` | 201 created; 200 already received; 400 invalid; 403 other website; 409 `sold_out`; 415 wrong type; 429 too many (with `Retry-After`); 502; 503 |
 | `POST /api/track` | 200; 400; 403; 404 number and phone do not match an order; 415; 502; 503 |
+| `GET /api/reviews?product=` | approved reviews of a product |
+| `POST /api/reviews` | 201; 400; 403; 404 no such order or product; 409 not delivered, or already reviewed; 415; 502; 503 |
+| `GET /p/<id>`, `/fr/p/<id>` | the shop with that product's name, price and photo for link previews |
+| `GET /p/<id>/photo.jpg` | the preview picture, 1200 × 630 |
+| `GET /sitemap.xml` | product pages for Google |
 | `GET /api/config` | public values the sign-in page needs |
 
 Errors are always `{"error":"code"}`.
