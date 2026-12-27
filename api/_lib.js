@@ -7,4 +7,6 @@ async function rpc(name,args){const k=SECRET(),h={'Content-Type':'application/js
  if(!r.ok)throw Object.assign(new Error(b?.message||`database ${r.status}`),{code:b?.code});return b}
 const hashIp=ip=>crypto.createHmac('sha256',SECRET()).update(ip).digest('hex').slice(0,32);
 const AB='23456789ABCDEFGHJKMNPQRSTVWXYZ',reference=()=>'RL-'+Array.from({length:6},()=>AB[crypto.randomInt(AB.length)]).join('');
-module.exports={URL_,ready,rpc,hashIp,reference};
+function phone(v){if(typeof v!=='string'||v.length>30)return null;const m=v.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[^\d+]/g,'').match(/^(?:\+212|00212|212|0)0?([5-7]\d{8})$/);return m?'0'+m[1]:null}
+const sameSite=req=>{const from=req.headers.origin;if(!from)return true;try{return new URL(from).host===req.headers.host}catch{return false}};
+module.exports={URL_,ready,rpc,hashIp,reference,phone,sameSite};
