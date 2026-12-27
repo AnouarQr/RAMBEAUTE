@@ -11,4 +11,9 @@ function phone(v){if(typeof v!=='string'||v.length>30)return null;const m=v.repl
 const sameSite=req=>{const from=req.headers.origin;if(!from)return true;try{return new URL(from).host===req.headers.host}catch{return false}};
 /* The address the visitor used, for full links. Anything odd falls back to the main one. */
 const siteOf=req=>{const h=String(req.headers['x-forwarded-host']||req.headers.host||'');return/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(h)?'http://'+h:'https://'+(/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(h)?h:'ramluxe.vercel.app')};
-module.exports={siteOf,URL_,ready,rpc,hashIp,reference,phone,sameSite};
+/* One database read serves everyone for five seconds, even if somebody keeps changing the address to avoid the host's cache. */
+let kept=null,keptAt=0;const HOLD=()=>process.env.VERCEL?5000:0;
+function catalog(){if(kept&&Date.now()-keptAt<HOLD())return kept;keptAt=Date.now();const p=kept=rpc('catalog',{});p.catch(()=>{if(kept===p)kept=null});return p}
+/* Changes when the product's main photo changes */
+const photoKey=p=>crypto.createHash('sha1').update(p.photos[0]||'').digest('hex').slice(0,8);
+module.exports={catalog,photoKey,siteOf,URL_,ready,rpc,hashIp,reference,phone,sameSite};

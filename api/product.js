@@ -1,12 +1,12 @@
 /* /p/<id> and /fr/p/<id>: the shop itself, with this product's name, price and photo written in the page
    so WhatsApp, Facebook and Google can show them. The shop then opens on the product. */
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{ready,rpc,siteOf}=require('./_lib');
+const fs=require('node:fs'),path=require('node:path'),{ready,catalog,photoKey,siteOf}=require('./_lib');
 const shell=()=>fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 module.exports=async(req,res)=>{const id=String(req.query?.id||''),fr=req.query?.lang==='fr',L=fr?1:0;let html=shell();if(fr)html=html.replace('lang="ar" dir="rtl"','lang="fr" dir="ltr"');
  const send=(code,cache)=>{res.statusCode=code;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control',cache?'no-cache':'no-store');if(cache)res.setHeader('Vercel-CDN-Cache-Control','s-maxage=30, stale-while-revalidate=600');res.end(html)};
- if(!ready())return send(200);let p;try{p=(await rpc('catalog',{})).products.find(x=>x.id===id)}catch(e){console.error('product page:',e.message);return send(200)}if(!p)return send(404);
- const at=siteOf(req),url=g=>`${at}${g?'/fr':''}/p/${id}`,v=crypto.createHash('sha1').update(p.photos[0]||'').digest('hex').slice(0,8),pic=`${at}/p/${id}/photo.jpg?v=${v}`,price=`${p.price} ${fr?'DH':'درهم'}`;
+ if(!ready())return send(200);let p;try{p=(await catalog()).products.find(x=>x.id===id)}catch(e){console.error('product page:',e.message);return send(200)}if(!p)return send(404);
+ const at=siteOf(req),url=g=>`${at}${g?'/fr':''}/p/${id}`,pic=`${at}/p/${id}/photo.jpg?v=${photoKey(p)}`,price=`${p.price} ${fr?'DH':'درهم'}`;
  const title=`${p.name[L]}${fr?', ':'، '}${price}`,desc=[p.desc[L],p.max?'':fr?'Épuisé pour le moment.':'نفد حالياً.',fr?'Paiement à la livraison.':'الدفع عند الاستلام.'].filter(Boolean).join(' ');
  const ld={'@context':'https://schema.org','@type':'Product',name:p.name[L],description:p.desc[L],image:pic,offers:{'@type':'Offer',price:p.price,priceCurrency:'MAD',url:url(L),availability:`https://schema.org/${p.max?'InStock':'OutOfStock'}`},...(p.rating?{aggregateRating:{'@type':'AggregateRating',ratingValue:p.rating[0],reviewCount:p.rating[1]}}:{})};
  const m=(k,c,a='property')=>`<meta ${a}="${k}" content="${esc(c)}">`;
