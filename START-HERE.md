@@ -1,0 +1,52 @@
+# RAM LUXE: put the shop online
+
+The shop is in `public/`, the server in `api/`, the database in `supabase/`. The owner's page is at `/admin`.
+
+## 1. Database (Supabase)
+1. On supabase.com, create a project. Pick a region in Europe. Keep the database password somewhere safe.
+2. **SQL Editor > New query**: paste all of `supabase/1-schema.sql`, press **Run**.
+3. **Authentication > Users > Add user**: the owner's email and a strong password. Tick "Auto Confirm User".
+4. **SQL Editor**: paste `supabase/2-add-owner.sql`, put that same email in it, press **Run**. It must answer with one row.
+5. **Authentication > Sign In / Providers**: turn off "Allow new users to sign up".
+
+## 2. Keys
+In **Project Settings** (API Keys and Data API) find these three values:
+
+| Name | Value |
+|---|---|
+| `SUPABASE_URL` | `https://xxxx.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | starts with `sb_publishable_` |
+| `SUPABASE_SECRET_KEY` | starts with `sb_secret_`. **Never put it in a chat, an email or GitHub.** |
+
+To try it on this computer: copy `.env.example` to `.env.local`, fill in the three values, run `npm run dev`, open http://127.0.0.1:3000
+
+## 3. Online (Vercel)
+1. On vercel.com: **Add New > Project**, choose the GitHub repository.
+2. Leave the build settings as they are. Add the three values above under **Environment Variables**.
+3. Press **Deploy**. Every push to GitHub updates the site.
+
+## 4. Check it
+1. Order something from your phone. An order number `RL-......` must appear.
+2. Open `/admin`, sign in, find the order, mark it confirmed, then delivered. Delete it.
+3. Do the same in French, and try the WhatsApp button.
+
+## Change things
+- **Product name or price:** `public/products.js`. The page and the server both use it.
+- **Product photo:** replace the file with the same name in `public/img/`.
+- **WhatsApp number:** `data-whatsapp` in `public/index.html`.
+- **Texts:** `public/app.js` and `public/pages.js`.
+- **Phone message for each new order (optional):** create a Telegram bot, then add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel.
+
+## Before real customers
+- [ ] Real products, prices and photos. The current ones are samples.
+- [ ] The client's WhatsApp number, phone and Instagram.
+- [ ] Delivery times and return rules: two answers still say "نص مؤقت" / "Texte provisoire" in `public/pages.js`.
+- [ ] A hosting plan that allows a business site. Vercel's free plan does not.
+- [ ] Supabase free projects pause when unused for a week. Use a paid plan for the live shop.
+- [ ] A privacy text, and a check of Moroccan law 09-08 (CNDP) by a qualified person: the shop stores names, phones and addresses.
+- [ ] Remove `<meta name="robots" content="noindex">` from `public/index.html` so Google can find the shop.
+
+## Not in this version
+The owner cannot add products, change prices, upload photos or manage stock from `/admin` yet.
+
+Tests: `npm install`, then `npm test` (needs Google Chrome).
