@@ -1,5 +1,7 @@
 # RAM LUXE: put the shop online
 
+How it works inside: `ARCHITECTURE.md`.
+
 The shop is in `public/`, the server in `api/`, the database in `supabase/`. The owner's page is at `/admin`.
 
 ## 1. Database (Supabase)

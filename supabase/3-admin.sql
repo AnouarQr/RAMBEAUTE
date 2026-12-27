@@ -61,6 +61,9 @@ begin
   perform pg_advisory_xact_lock(hashtext(p_key));
   select * into o from public.orders where request_key = p_key;
   if found then return jsonb_build_object('reference', o.reference, 'total', o.total, 'fee', o.fee, 'created', false); end if;
+  -- One at a time per connection and per phone, so a burst sent at the same instant cannot slip past the limits.
+  perform pg_advisory_xact_lock(1, hashtext(p_ip_hash));
+  perform pg_advisory_xact_lock(2, hashtext(p_phone));
   if (select count(*) from public.orders where ip_hash = p_ip_hash and created_at > now() - interval '1 hour') >= 20
   or (select count(*) from public.orders where phone = p_phone and created_at > now() - interval '1 hour') >= 5 then
     raise exception 'rate_limited';
@@ -185,8 +188,10 @@ create policy "owner deletes photos" on storage.objects for delete to authentica
 
 -- Starting values: change them later in the control panel
 update public.settings set data = '{"whatsapp": "212636401454", "wide_product": "w1"}'::jsonb || data;
-insert into public.products (id, category, name_ar, name_fr, desc_ar, desc_fr, price, old_price, photos, facts, featured, position) values
-('w1', 0, 'ساعة ذهبية', 'Montre dorée', 'أسود وذهبي. تناسب البدلة كما تناسب القميص.', 'Noir et doré. Elle va avec un costume comme avec une chemise.', 650, null, '["img/w1.webp","img/w1-a.webp","img/wrist1.webp","img/w1-b.webp","img/wrist2.webp"]'::jsonb, '[["اللون","Couleur","ذهبي وأسود","Doré et noir"],["الميناء","Cadran","أسود، بلا أرقام","Noir, sans chiffres"],["السوار","Bracelet","جلد أسود","Cuir noir"]]'::jsonb, false, 1),
+-- Only into an empty table, so a sample you removed never comes back.
+insert into public.products (id, category, name_ar, name_fr, desc_ar, desc_fr, price, old_price, photos, facts, featured, position)
+select * from (values
+('w1', 0, 'ساعة ذهبية', 'Montre dorée', 'أسود وذهبي. تناسب البدلة كما تناسب القميص.', 'Noir et doré. Elle va avec un costume comme avec une chemise.', 650, null::integer, '["img/w1.webp","img/w1-a.webp","img/wrist1.webp","img/w1-b.webp","img/wrist2.webp"]'::jsonb, '[["اللون","Couleur","ذهبي وأسود","Doré et noir"],["الميناء","Cadran","أسود، بلا أرقام","Noir, sans chiffres"],["السوار","Bracelet","جلد أسود","Cuir noir"]]'::jsonb, false, 1),
 ('w2', 0, 'ساعة زرقاء', 'Montre bleue', 'ميناء أزرق يلفت النظر، وسوار معدني لكل يوم.', 'Un cadran bleu qui se remarque, un bracelet en métal pour tous les jours.', 890, null, '["img/w2.webp","img/w2-a.webp","img/w2-b.webp"]'::jsonb, '[["اللون","Couleur","فضي وأزرق","Argenté et bleu"],["الميناء","Cadran","أزرق، بلا أرقام","Bleu, sans chiffres"],["السوار","Bracelet","معدني فضي","Métal argenté"]]'::jsonb, true, 2),
 ('w3', 0, 'ساعة بيضاء', 'Montre blanche', 'ميناء أبيض واضح وحزام بنّي. بسيطة وتناسب كل شيء.', 'Cadran blanc très lisible et bracelet marron. Simple, elle va avec tout.', 470, 580, '["img/w3.webp","img/w3-a.webp","img/w3-b.webp"]'::jsonb, '[["اللون","Couleur","فضي وأبيض","Argenté et blanc"],["الميناء","Cadran","أبيض، بلا أرقام","Blanc, sans chiffres"],["السوار","Bracelet","جلد بنّي","Cuir marron"]]'::jsonb, true, 3),
 ('w4', 0, 'ساعة سوداء', 'Montre noire', 'ساعة رياضية بإطار مرقّم وعلامات كبيرة سهلة القراءة.', 'Une montre sport, avec une lunette graduée et de grands repères faciles à lire.', 590, 720, '["img/w4.webp","img/w4-a.webp","img/w4-b.webp"]'::jsonb, '[["اللون","Couleur","أسود وفضي","Noir et argenté"],["الميناء","Cadran","أسود بعلامات بيضاء","Noir à repères blancs"],["السوار","Bracelet","أسود رياضي","Noir, style sport"]]'::jsonb, true, 4),
@@ -197,7 +202,7 @@ insert into public.products (id, category, name_ar, name_fr, desc_ar, desc_fr, p
 ('x3', 2, 'حافظة بطاقات', 'Porte-cartes', 'رفيعة وتبقى في الجيب الأمامي، للبطاقات التي تستعملها كل يوم.', 'Fin, il tient dans la poche avant pour vos cartes de tous les jours.', 190, null, '["img/x3.webp","img/x3-b.webp","img/x3-a.webp"]'::jsonb, '[["اللون","Couleur","أسود","Noir"],["الخامة","Matière","جلد","Cuir"],["الشكل","Forme","مسطّحة","Plat"]]'::jsonb, true, 9),
 ('x2', 3, 'سوار فضي', 'Bracelet argenté', 'سلسلة فضية عريضة. يكفي وحده، ويليق بجانب الساعة.', 'Une chaîne argentée large. Seul ou à côté d’une montre.', 180, null, '["img/x2.webp","img/x2-a.webp","img/x2-b.webp"]'::jsonb, '[["اللون","Couleur","فضي","Argenté"],["الشكل","Forme","سلسلة","Chaîne"],["الإغلاق","Fermeture","بقفل","Fermoir"]]'::jsonb, false, 10),
 ('x4', 3, 'سوار أسود', 'Bracelet noir', 'حبّات سوداء لامعة. هادئ ويناسب كل الألوان.', 'Des perles noires brillantes. Discret, il va avec toutes les couleurs.', 120, null, '["img/x4.webp","img/x4-a.webp","img/c4.webp"]'::jsonb, '[["اللون","Couleur","أسود","Noir"],["الشكل","Forme","حبّات","Perles"]]'::jsonb, true, 11)
-on conflict (id) do nothing;
+) v where not exists (select 1 from public.products);
 
 insert into public.cities (name_ar, name_fr, position)
 select * from (values

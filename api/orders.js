@@ -15,5 +15,5 @@ module.exports=async(req,res)=>{res.setHeader('Cache-Control','no-store');const 
  let o;try{o=read(req.body)}catch{}if(!o)return no(400,'invalid');if(!ready())return no(503,'not_configured');
  o.p_ip_hash=hashIp(String(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'unknown');
  for(let i=0;i<4;i++)try{const r=await rpc('place_order',{...o,p_reference:reference()});if(r.created)await notify(r,o.p_city);return res.status(r.created?201:200).json({reference:r.reference,total:r.total,fee:r.fee})}
- catch(e){if(e.code==='23505')continue;if(e.message==='rate_limited')return no(429,e.message);if(e.message==='sold_out')return no(409,e.message);console.error('order not saved:',e.code||'',e.message);return no(502,'unavailable')}
+ catch(e){if(e.code==='23505')continue;if(e.message==='rate_limited'){res.setHeader('Retry-After','3600');return no(429,e.message)}if(e.message==='sold_out')return no(409,e.message);console.error('order not saved:',e.code||'',e.message);return no(502,'unavailable')}
  return no(502,'unavailable')};

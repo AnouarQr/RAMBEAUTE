@@ -26,28 +26,6 @@ create or replace function public.is_owner() returns boolean
 language sql stable security definer set search_path = '' as
 $$ select exists (select 1 from public.owners where user_id = (select auth.uid())) $$;
 
--- Called only by the website's server. The same request key always gives the same order.
-create or replace function public.create_order(
-  p_key text, p_reference text, p_lang text, p_name text, p_phone text,
-  p_city text, p_address text, p_items jsonb, p_total integer, p_ip_hash text
-) returns jsonb language plpgsql security invoker set search_path = '' as $$
-declare o public.orders;
-begin
-  perform pg_advisory_xact_lock(hashtext(p_key));
-  select * into o from public.orders where request_key = p_key;
-  if found then
-    return jsonb_build_object('reference', o.reference, 'total', o.total, 'created', false);
-  end if;
-  if (select count(*) from public.orders where ip_hash = p_ip_hash and created_at > now() - interval '1 hour') >= 20
-  or (select count(*) from public.orders where phone = p_phone and created_at > now() - interval '1 hour') >= 5 then
-    raise exception 'rate_limited';
-  end if;
-  insert into public.orders (reference, request_key, lang, customer_name, phone, city, address, items, total, ip_hash)
-  values (p_reference, p_key, p_lang, p_name, p_phone, p_city, p_address, p_items, p_total, p_ip_hash)
-  returning * into o;
-  return jsonb_build_object('reference', o.reference, 'total', o.total, 'created', true);
-end $$;
-
 create or replace function public.order_counts() returns jsonb
 language sql stable security invoker set search_path = '' as
 $$ select coalesce(jsonb_object_agg(status, n), '{}') from (select status, count(*) n from public.orders group by status) c $$;
@@ -63,8 +41,6 @@ create policy "owner deletes orders" on public.orders for delete to authenticate
 
 revoke all on public.owners, public.orders from anon, authenticated;
 grant select, delete on public.orders to authenticated;
-grant update (status) on public.orders to authenticated;
 grant select, insert on public.orders to service_role;
-revoke execute on function public.is_owner(), public.order_counts(), public.create_order(text,text,text,text,text,text,text,jsonb,integer,text) from public, anon, authenticated;
+revoke execute on function public.is_owner(), public.order_counts() from public, anon, authenticated;
 grant execute on function public.is_owner(), public.order_counts() to authenticated;
-grant execute on function public.create_order(text,text,text,text,text,text,text,jsonb,integer,text) to service_role;
