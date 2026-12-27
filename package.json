@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "engines": { "node": "22.x" },
-  "scripts": { "dev": "node dev.js", "test": "node tests/orders.test.js" },
+  "scripts": { "dev": "node dev.js", "test": "node tests/orders.test.js && node tests/panel.test.js && node tests/scale.test.js && node tests/life.test.js" },
   "devDependencies": { "@electric-sql/pglite": "0.6.4", "playwright-core": "1.66.1" }
 }

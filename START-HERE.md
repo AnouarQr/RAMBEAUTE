@@ -7,7 +7,9 @@ The shop is in `public/`, the server in `api/`, the database in `supabase/`. The
 2. **SQL Editor > New query**: paste all of `supabase/1-schema.sql`, press **Run**.
 3. **Authentication > Users > Add user**: the owner's email and a strong password. Tick "Auto Confirm User".
 4. **SQL Editor**: paste `supabase/2-add-owner.sql`, put that same email in it, press **Run**. It must answer with one row.
-5. **Authentication > Sign In / Providers**: turn off "Allow new users to sign up".
+5. **SQL Editor**: paste all of `supabase/3-admin.sql`, press **Run**. This adds products, stock, delivery, settings and the photo storage.
+6. **SQL Editor**: paste all of `supabase/4-orders.sql`, press **Run**. This lets the owner write and correct orders in the panel.
+7. **Authentication > Sign In / Providers**: turn off "Allow new users to sign up".
 
 ## 2. Keys
 In **Project Settings** (API Keys and Data API) find these three values:
@@ -31,22 +33,26 @@ To try it on this computer: copy `.env.example` to `.env.local`, fill in the thr
 3. Do the same in French, and try the WhatsApp button.
 
 ## Change things
-- **Product name or price:** `public/products.js`. The page and the server both use it.
-- **Product photo:** replace the file with the same name in `public/img/`.
-- **WhatsApp number:** `data-whatsapp` in `public/index.html`.
-- **Texts:** `public/app.js` and `public/pages.js`.
-- **Phone message for each new order (optional):** create a Telegram bot, then add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel.
+Everything daily is in `/admin`, on a phone or a computer:
+- **Overview:** sales, orders, what needs attention, best sellers.
+- **Orders:** write an order taken by phone or WhatsApp, correct one before confirming it, confirm, ship, deliver, cancel, private notes, print, Excel file. Stock goes down when an order is confirmed and comes back if it is cancelled.
+- **Products:** add, hide, reorder, prices, discounts, stock, photos.
+- **Customers**, **Delivery** (price per city, free from an amount) and **Site** (WhatsApp, phone, Instagram, notice, titles, category names and photos, delivery and return answers).
+
+A change shows in the shop within about a minute.
+
+**Phone message for each new order (optional):** create a Telegram bot, then add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel.
 
 ## Before real customers
 - [ ] Real products, prices and photos. The current ones are samples.
-- [ ] The client's WhatsApp number, phone and Instagram.
-- [ ] Delivery times and return rules: two answers still say "نص مؤقت" / "Texte provisoire" in `public/pages.js`.
+- [ ] The client's WhatsApp number, phone and Instagram, in `/admin` > Site.
+- [ ] Delivery times and return rules, in `/admin` > Site. They stay hidden until written.
 - [ ] A hosting plan that allows a business site. Vercel's free plan does not.
 - [ ] Supabase free projects pause when unused for a week. Use a paid plan for the live shop.
 - [ ] A privacy text, and a check of Moroccan law 09-08 (CNDP) by a qualified person: the shop stores names, phones and addresses.
 - [ ] Remove `<meta name="robots" content="noindex">` from `public/index.html` so Google can find the shop.
 
 ## Not in this version
-The owner cannot add products, change prices, upload photos or manage stock from `/admin` yet.
+New categories beyond the four, product options such as sizes or colours, discount codes, and adding other staff from the panel.
 
 Tests: `npm install`, then `npm test` (needs Google Chrome).
