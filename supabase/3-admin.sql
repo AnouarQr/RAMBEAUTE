@@ -1,4 +1,4 @@
--- RAM LUXE control panel: products, stock, delivery cities, settings, statistics.
+-- RAM BEAUTÉ control panel: products, stock, delivery cities, settings, statistics.
 -- Run after 1-schema.sql and 2-add-owner.sql. Safe to run again: it never overwrites your products or settings.
 create table if not exists public.products (
   id text primary key check (id ~ '^[a-z0-9-]{1,40}$'),

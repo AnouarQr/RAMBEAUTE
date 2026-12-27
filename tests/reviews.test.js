@@ -10,7 +10,7 @@ await db.query(`update public.products set name_ar='"><script>alert(1)</script>'
 ok('unknown product: 404, still the shop',(await get('/p/nothing')).s===404&&(await get('/p/nothing')).b.includes('/app.js')&&(await get('/p/nothing/photo.jpg')).s===404);{const x=await fetch(U+'/p/w1/photo.jpg?v=other',{redirect:'manual'}),y=await fetch(meta(a1.b,'og:image')+'&n=1',{redirect:'manual'});ok('picture is made at one address only',x.status===302&&y.status===302&&U+x.headers.get('location')===meta(a1.b,'og:image'))}
 {const L=require('../api/_lib');process.env.VERCEL='1';const a=L.catalog(),b2=L.catalog();ok('one database read for a crowd',a===b2);await a;delete process.env.VERCEL}
 ok('sitemap',(await get('/sitemap.xml')).b.includes('/fr/p/w1</loc>'));
-ok('home has its own preview',meta((await get('/')).b,'og:image').endsWith('/img/share.jpg')&&(await get('/img/share.jpg')).s===200);
+ok('home has its own preview',meta((await get('/')).b,'og:image').endsWith('/img/share-beauty.jpg')&&(await get('/img/share-beauty.jpg')).s===200);
 /* Orders: Salma received hers, Karim did not accept one */
 let n=0;const buy=async(ph,items,name='سلمى')=>{const r=await(await fetch(U+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json','x-forwarded-for':'9.9.9.'+ ++n},body:JSON.stringify({key:crypto.randomUUID(),lang:'ar',items,customer:{name,phone:ph,city:'Rabat',address:'حي السلام رقم 7'}})})).json();const{rows:[o]}=await db.query('select id from public.orders where reference=$1',[r.reference]);return{...o,ref:r.reference}};
 const step=async(o,...l)=>{for(let i=1;i<l.length;i++)await as('authenticated',OWNER,'select public.set_status($1,$2,$3)',[o.id,l[i-1],l[i]])};

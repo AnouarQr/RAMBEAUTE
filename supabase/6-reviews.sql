@@ -1,4 +1,4 @@
--- RAM LUXE: customer reviews, and a warning for phone numbers that did not accept their parcel.
+-- RAM BEAUTÉ: customer reviews, and a warning for phone numbers that did not accept their parcel.
 -- Run after 5-tracking.sql. Safe to run again. If you ever run 3 or 5 again, run this one after them.
 create table if not exists public.reviews (
   id bigint generated always as identity primary key,

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "node dev.js",
-    "test": "node tests/orders.test.js && node tests/panel.test.js && node tests/scale.test.js && node tests/life.test.js && node tests/track.test.js && node tests/reviews.test.js"
+    "test": "node tests/orders.test.js && node tests/panel.test.js && node tests/scale.test.js && node tests/life.test.js && node tests/track.test.js && node tests/reviews.test.js && node tests/beauty.test.js"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.4",

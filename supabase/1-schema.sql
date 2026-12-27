@@ -1,4 +1,4 @@
--- RAM LUXE: orders and owners. Paste into Supabase > SQL Editor and press Run. Safe to run again.
+-- RAM BEAUTÉ: orders and owners. Paste into Supabase > SQL Editor and press Run. Safe to run again.
 create table if not exists public.owners (
   user_id uuid primary key references auth.users(id) on delete cascade
 );

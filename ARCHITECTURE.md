@@ -1,4 +1,4 @@
-# How RAM LUXE is built
+# How RAM BEAUTÉ is built
 
 ## Parts
 ```

@@ -1,4 +1,4 @@
--- RAM LUXE: customers can follow their order. Run after 4-orders.sql. Safe to run again.
+-- RAM BEAUTÉ: customers can follow their order. Run after 4-orders.sql. Safe to run again.
 alter table public.order_events add column if not exists place text check (char_length(place) between 1 and 80);
 
 -- Called only by the website's server. Needs both the order number and its phone; gives no name, phone or address.

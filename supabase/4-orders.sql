@@ -1,4 +1,4 @@
--- RAM LUXE: lets the owner write an order taken by phone or WhatsApp, and correct one before confirming it.
+-- RAM BEAUTÉ: lets the owner write an order taken by phone or WhatsApp, and correct one before confirming it.
 -- Run after 3-admin.sql. Safe to run again.
 create or replace function public.save_order(
   p_id uuid, p_key text, p_lang text, p_name text, p_phone text, p_city text, p_address text, p_items jsonb, p_fee integer
