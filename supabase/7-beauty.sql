@@ -2,7 +2,7 @@
 -- Safe to run again: it does nothing the second time, so products you deleted or changed stay as you left them.
 -- The old sample watches, sunglasses, wallets and bracelets are hidden, not deleted. Orders are not touched.
 do $$ begin
-if exists (select 1 from pg_constraint where conrelid = 'public.products'::regclass and conname = 'products_category_check' and pg_get_constraintdef(oid) like '%4%') then return; end if;
+if exists (select 1 from pg_constraint where conrelid = 'public.products'::regclass and conname = 'products_category_check' and pg_get_constraintdef(oid) ~ '[489]') then return; end if;
 alter table public.products drop constraint if exists products_category_check;
 alter table public.products add constraint products_category_check check (category between 0 and 4);
 update public.products set active = false, featured = false, position = position + 1000 where id in ('w1','w2','w3','w4','g1','g2','g3','x1','x2','x3','x4');

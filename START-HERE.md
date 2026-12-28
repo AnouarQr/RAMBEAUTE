@@ -14,7 +14,8 @@ The shop is in `public/`, the server in `api/`, the database in `supabase/`. The
 7. **SQL Editor**: paste all of `supabase/5-tracking.sql`, press **Run**. This lets customers follow their order.
 8. **SQL Editor**: paste all of `supabase/6-reviews.sql`, press **Run**. This adds reviews and the warning for refused parcels.
 9. **SQL Editor**: paste all of `supabase/7-beauty.sql`, press **Run**. This adds the five beauty categories and 16 sample products, and hides the old samples. On a shop that is already online, push the new site first, then run this.
-10. **Authentication > Sign In / Providers**: turn off "Allow new users to sign up".
+10. **SQL Editor**: paste all of `supabase/8-together.sql`, press **Run**. This brings back the watches, sunglasses, wallets and bracelets as the main products, next to beauty, and adds the electrical appliances.
+11. **Authentication > Sign In / Providers**: turn off "Allow new users to sign up".
 
 ## 2. Keys
 In **Project Settings** (API Keys and Data API) find these three values:

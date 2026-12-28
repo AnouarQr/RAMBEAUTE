@@ -2,7 +2,7 @@
 let failed=0;const ok=(n,c,x='')=>{if(!c)failed++;console.log(c?'PASS':'FAIL',n,c?'':JSON.stringify(x))};
 (async()=>{const{db,as,st,OWNER,STRANGER,U}=await require('./fake.js')();console.error=()=>{};
 const one=async(q,a)=>(await db.query(q,a)).rows[0],owner=(q,a)=>as('authenticated',OWNER,q,a);
-const cat=await(await fetch(U+'/api/catalog')).json();ok('catalog: 11 products, 11 cities',cat.products.length===11&&cat.cities.length===11);ok('exact stock is not public',!JSON.stringify(cat).includes('stock'));
+const cat=await(await fetch(U+'/api/catalog')).json();ok('catalog: 17 products, 11 cities',cat.products.length===17&&cat.cities.length===11);ok('exact stock is not public',!JSON.stringify(cat).includes('stock'));
 const base=(o={})=>({key:crypto.randomUUID(),lang:'ar',items:[{id:'w1',quantity:2},{id:'x4',quantity:1}],customer:{name:'يوسف العلوي',phone:'+212 612-345678',city:'الصويرة',address:'شارع 5'},website:'',...o});let ip=0;
 const post=async(b,h={})=>{const r=await fetch(U+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json','x-forwarded-for':'1.1.1.'+ip++,...h},body:typeof b==='string'?b:JSON.stringify(b)});return{s:r.status,b:await r.json().catch(()=>null)}};
 const o1=base();o1.items[0].price=1;o1.total=1;const r1=await post(o1);ok('order saved, price from the database',r1.s===201&&r1.b.total===1420&&r1.b.fee===null&&/^RL-[2-9A-Z]{6}$/.test(r1.b.reference),r1);
@@ -14,7 +14,7 @@ let codes=[];for(let i=0;i<5;i++)codes.push((await post(base())).s);ok('one phon
 codes=[];for(let i=0;i<21;i++){const b=base();b.customer.phone='06000000'+(10+i);codes.push((await post(b,{'x-forwarded-for':'3.3.3.3'})).s)}ok('one connection: 20 orders an hour',codes.filter(x=>x===201).length===20&&codes[20]===429,codes);
 ok('wrong methods refused',(await fetch(U+'/api/catalog',{method:'POST'})).status===405&&(await fetch(U+'/api/orders')).status===405&&(await fetch(U+'/api/config',{method:'DELETE'})).status===405);st.down=true;ok('database down: clear failure',(await post(base())).s===502&&(await fetch(U+'/api/catalog')).status===502);st.down=false;
 /* Running the files again must not bring back what the owner removed */
-await owner("delete from public.products where id='g2'");await db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'../supabase/1-schema.sql'),'utf8'));await db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'../supabase/3-admin.sql'),'utf8'));ok('running the database files again is safe',(await one('select count(*)::int n from public.products')).n===10);
+await owner("delete from public.products where id='g2'");await db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'../supabase/1-schema.sql'),'utf8'));await db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'../supabase/3-admin.sql'),'utf8'));ok('running the database files again is safe',(await one('select count(*)::int n from public.products')).n===16);
 /* Delivery, stock */
 let n=0;const fresh=(id,quantity,city='Rabat')=>{const b=base({items:[{id,quantity}]});b.customer.city=city;b.customer.phone='07000000'+(10+n++);return post(b)},find=async r=>one('select * from public.orders where reference=$1',[r.b.reference]);
 await owner("update public.cities set fee=35 where name_fr='Rabat'");let r=await fresh('x4',1);ok('delivery fee added',r.b.total===155&&r.b.fee===35,r);await owner(`update public.settings set data=data||'{"free_from":600}'`);r=await fresh('w1',1);ok('free delivery from 600',r.b.total===650&&r.b.fee===0,r);
