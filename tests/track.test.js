@@ -4,7 +4,7 @@ const{chromium}=require('playwright-core'),path=require('path');
 const shot=(p,n)=>process.env.SHOTS?p.screenshot({path:path.join(process.env.SHOTS,n+'.png'),fullPage:true}):0;
 const b=await chromium.launch({channel:'chrome'}),phone={viewport:{width:375,height:760},hasTouch:true,isMobile:true,reducedMotion:'reduce'};
 const c=await b.newContext(phone),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.goto(U+'/#ar/p/w1');await p.waitForSelector('.info');await p.click('.info [data-now]');await p.waitForSelector('dialog[open] form');
+await p.goto(U+'/#ar/p/s1');await p.waitForSelector('.info');await p.click('.info [data-now]');await p.waitForSelector('dialog[open] form');
 const F='dialog[open] form ';await p.fill(F+'[name=name]','سلمى');await p.fill(F+'[name=phone]','0612345678');await p.selectOption(F+'[name=city]',{index:1});await p.fill(F+'[name=addr]','حي السلام، رقم 7');
 await p.click('dialog[open] form .b.k');await p.waitForSelector('.ok a[href*="track/"]').catch(()=>{});const href=await p.getAttribute('.ok a[href*="track/"]','href').catch(()=>null);ok('thank-you screen offers tracking',/track\/RL-\w{6}$/.test(href||''),href);if(!href)throw Error('no tracking link')
 const ref=href.split('/').pop(),{rows:[o]}=await db.query('select id from public.orders where reference=$1',[ref]);
