@@ -1,14 +1,13 @@
 /* A stand-in for Supabase: the real SQL files in a local Postgres, behind the few web addresses the site uses. */
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),{PGlite}=require('@electric-sql/pglite');
 const OWNER='11111111-1111-4111-8111-111111111111',STRANGER='22222222-2222-4222-8222-222222222222',USERS={'owner@test.ma':OWNER,'other@test.ma':STRANGER};
-/* The tests keep the older sample products unless beauty is asked for. */
-module.exports=async({beauty}={})=>{const db=new PGlite(),st={down:false,expired:false,files:new Map()};
+module.exports=async()=>{const db=new PGlite(),st={down:false,expired:false,files:new Map()};
 await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema storage;create table auth.users(id uuid primary key,email text);
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.sub',true),'')::uuid$$;
 create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);alter table storage.objects enable row level security;
 grant usage on schema auth,public,storage to anon,authenticated,service_role;grant all on storage.objects to authenticated;alter default privileges in schema public grant all on tables to anon,authenticated,service_role;
 insert into auth.users values('${OWNER}','owner@test.ma'),('${STRANGER}','other@test.ma');`);
-const sql=f=>fs.readFileSync(path.join(__dirname,'../supabase',f),'utf8');for(const f of['1-schema.sql','3-admin.sql','3-admin.sql','4-orders.sql','4-orders.sql','5-tracking.sql','5-tracking.sql','6-reviews.sql','6-reviews.sql',...(beauty?['7-beauty.sql','7-beauty.sql']:[]),'8-together.sql','8-together.sql'])await db.exec(sql(f));await db.exec(sql('2-add-owner.sql').replace('OWNER@EXAMPLE.COM','Owner@Test.ma'));
+const sql=f=>fs.readFileSync(path.join(__dirname,'../supabase',f),'utf8');for(const f of['1-schema.sql','3-admin.sql','3-admin.sql','4-orders.sql','4-orders.sql','5-tracking.sql','5-tracking.sql','6-reviews.sql','6-reviews.sql','7-beauty.sql','7-beauty.sql','8-together.sql','8-together.sql','9-cosmetics-electronics-only.sql','9-cosmetics-electronics-only.sql'])await db.exec(sql(f));await db.exec(sql('2-add-owner.sql').replace('OWNER@EXAMPLE.COM','Owner@Test.ma'));
 const as=(role,sub,q,a=[])=>db.transaction(async x=>{await x.exec(`set local role ${role}`);await x.query(`select set_config('request.sub',$1,true)`,[sub||'']);return x.query(q,a)});
 const id=x=>'"'+x.replace(/\W/g,'')+'"',val=v=>v!==null&&typeof v==='object'?JSON.stringify(v):v;
 const srv=http.createServer(async(q,s)=>{const ch=[];for await(const c of q)ch.push(c);const raw=Buffer.concat(ch),end=(c,b)=>{s.writeHead(c,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'});s.end(c===204?undefined:JSON.stringify(b))};if(q.method==='OPTIONS')return end(200,{});if(st.down)return end(503,{message:'down'});
