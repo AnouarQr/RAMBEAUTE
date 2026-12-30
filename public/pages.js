@@ -125,10 +125,12 @@ document.addEventListener('submit',e=>{if(e.target.id!=='tf')return;e.preventDef
 const followUp=()=>{if(seenOrder&&!seenOrder.end&&!document.hidden&&$('#tl .tc')&&Date.now()-seenOrder.at>55000)look(seenOrder.r,seenOrder.p,true)};setInterval(followUp,20000);document.addEventListener('visibilitychange',followUp);
 const lost=()=>`<main class="void full"><h1 tabindex="-1">${u().nf}</h1><p>${u().nfP}</p><a class="b k" href="${to('shop')}">${ic(I.grid)}${u().shop}</a></main>`;
 /* Extra sections of the home page */
-const homeGoods=()=>{const l=(FEAT.length?FEAT:isAll()).slice(0,7);return l.length?`<section class="sec"><div class="sh"><h2>${u().pickd}</h2><a class="b o" href="${to('shop')}">${ic(I.grid)}${u().all}</a></div>${grid(l)}</section>`:''};
+const pickGrid=list=>`<ul class="pgrid">${list.map(id=>`<li class="pcard" data-card="${id}"><a class="pimg" href="${to('p/'+id)}"><span class="ims">${SHOTS[id].slice(0,3).map((s,k)=>`<img ${k===1?'class="near"':k?'class="far"':''} ${k?'data-src':'src'}="${small(s)}" alt="${k?'':name(id)}" loading="lazy">`).join('')}</span>${SHOTS[id].length>1?`<span class="pips">${SHOTS[id].slice(0,3).map((_,k)=>`<i ${k?'':'class="on"'}></i>`).join('')}</span>`:''}</a><button class="pkb" data-peek="${id}" aria-label="${u().peek}: ${name(id)}">${ic(I.eye)}</button><div class="pmeta"><div class="prow"><a class="pname" href="${to('p/'+id)}">${name(id)}</a>${RATE[id]?`<span class="prate" aria-label="${u().of5(RATE[id][0])}">${ic(I.star)}<b>${RATE[id][0]}</b></span>`:''}</div><p class="pcat">${t.cats[catOf(id)]}</p>${LEFT[id]?`<button class="padd" data-add="${id}" data-price="${esc(money(P[id][2]))}">${u().add} — ${money(P[id][2])}</button>`:`<p class="pout">${u().out}</p>`}</div></li>`).join('')}</ul>`;
+const homeGoods=()=>{const l=[...FEAT,...isAll().filter(id=>!FEAT.includes(id))].slice(0,6);return l.length?`<section class="sec"><div class="sh"><h2>${u().pickd}</h2><a class="b o" href="${to('shop')}">${ic(I.grid)}${u().all}</a></div>${pickGrid(l)}</section>`:''};
 const banner=(href,src,title,go)=>`<a class="wide" href="${to(href)}"><img src="${src}" alt="" loading="lazy"><span><b>${title}</b><span class="b">${ic(I.eye)}${go}</span></span></a>`;
-const homeWide=()=>{const id=CONF.wide_product||'s1';return P_has(id)?banner('p/'+id,CONF.wide_photo||`img/wide${id==='s1'?'-beauty':''}.webp?v=3`,own('wide')||u().wide[id]||name(id),u().see):''};
+const homeWide=()=>{const id=CONF.wide_product||'s1';return P_has(id)?banner('p/'+id,CONF.wide_photo||SHOTS[id]?.[0]||`img/wide${id==='s1'?'-beauty':''}.webp?v=3`,own('wide')||u().wide[id]||name(id),u().see):''};
 const homeBeauty=()=>BEAUTY.some(i=>CAT[i].length)&&MAIN.some(i=>CAT[i].length)?banner('beauty',CONF.beauty_photo||'img/wide-beauty.webp?v=3',own('beauty')||u().beauty,u().beautyGo):'';
+const homeBanners=()=>{const h=homeWide()+homeBeauty();return h?`<section class="duo-w">${h}</section>`:''};
 
 /* ---- Catalogue ---- */
 const safe=v=>typeof v==='string'?v.replace(/[<>"`]/g,''):Array.isArray(v)?v.map(safe):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,safe(x)])):v;
@@ -151,8 +153,8 @@ document.addEventListener('close',()=>setTimeout(()=>{if(late&&!$('dialog[open]'
 /* The second and third photo of a card load once it has been on screen for a moment, or as soon as it is touched. */
 const fetchRest=c=>$$('[data-src]',c).forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});
 const looked=new IntersectionObserver(l=>l.forEach(e=>{clearTimeout(e.target._w);if(e.isIntersecting)e.target._w=setTimeout(()=>{fetchRest(e.target);looked.unobserve(e.target)},500)}),{threshold:.6});
-const watchCards=()=>{trackStart();reviewsStart();looked.disconnect();$$('.card').forEach(c=>$('[data-src]',c)&&looked.observe(c))};
-['pointerdown','pointerover'].forEach(n=>document.addEventListener(n,e=>{const c=e.target.closest?.('.card');if(c)fetchRest(c)},{passive:true}));
+const watchCards=()=>{trackStart();reviewsStart();looked.disconnect();$$('.card,.pcard').forEach(c=>$('[data-src]',c)&&looked.observe(c))};
+['pointerdown','pointerover'].forEach(n=>document.addEventListener(n,e=>{const c=e.target.closest?.('.card,.pcard');if(c)fetchRest(c)},{passive:true}));
 /* A photo that cannot load leaves the logo in its place, not a broken picture. */
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&/-s\.(webp|jpg)$/.test(i.src))i.src=i.src.replace(/-s\.(\w+)$/,'-l.$1');else if(i.tagName==='IMG'&&!i.dataset.bad){i.dataset.bad=1;i.src='img/brand-icon.png'}},true);
 function broken(){const l=where()[0],x=X[l];document.documentElement.lang=l;document.documentElement.dir=l==='fr'?'ltr':'rtl';$('#app').innerHTML=`<main class="void full"><h1>${x.oops}</h1><p>${x.oopsP}</p><button class="b k" data-again>${x.again}</button></main>`}
@@ -164,23 +166,23 @@ let here=null,forward=false,depth=0,instant=false;const spots={},seenCount={};
 addEventListener('scroll',()=>{if(here!==null&&here===location.hash)spots[here]=scrollY;tuck()},{passive:true});addEventListener('resize',()=>tuck());
 /* The WhatsApp button steps aside whenever it would sit on top of a button. */
 let tq=0;function tuck(){if(tq||here===null)return;tq=requestAnimationFrame(()=>{tq=0;const act=$('.info');if(act)$('.dock')?.classList.toggle('lo',act.getBoundingClientRect().bottom>innerHeight-64);const w=$('.wa');if(!w?.offsetWidth)return;const x=w.offsetLeft,y=w.offsetTop,n=w.offsetWidth,m=8,at=[-m,n/2,n+m];let hit=false;
- for(const a of at)for(const b of at)if(!hit)hit=document.elementsFromPoint(Math.min(innerWidth-1,Math.max(0,x+a)),Math.min(innerHeight-1,Math.max(0,y+b))).some(e=>!w.contains(e)&&e.closest('main .pay,main .b,main .card .tag>span,main .goods button,main [data-peek],main .q button,main .tile .sw,main select,main .cat .cn,footer a'));w.classList.toggle('off',hit)})}
+ for(const a of at)for(const b of at)if(!hit)hit=document.elementsFromPoint(Math.min(innerWidth-1,Math.max(0,x+a)),Math.min(innerHeight-1,Math.max(0,y+b))).some(e=>!w.contains(e)&&e.closest('main .pay,main .b,main .padd,main .card .tag>span,main .goods button,main [data-peek],main .q button,main .tile .sw,main select,main .cat .cn,footer a'));w.classList.toggle('off',hit)})}
 history.scrollRestoration='manual';
 function go(){const old=here,[l,rest]=where(),was=old?.match(/\/p\/(\w+)$/)?.[1],fwd=forward;forward=false;if(old===location.hash)return;
  /* How many pages of the shop are behind this one, so the back arrow never leaves the site */
  const seen=history.state?.d;depth=seen??(old===null?0:depth+1);if(seen===undefined)history.replaceState({d:depth},'');
  const list=isList,from=(old||'').split('/').slice(1).join('/');if(old!==null)seenCount[old]=shown;shown=fwd?from===rest?shown:STEP:seenCount[location.hash]||STEP;if(fwd&&from!==rest){if(list(rest)&&!list(from)){q=band='';promo=false;sort=0}}
  const put=()=>{here=location.hash;draw(l,rest);const y=fwd?0:spots[here]||0;scrollTo(0,y);const c=was&&$(`[data-card="${was}"] img`);if(c&&!fwd)c.style.viewTransitionName='piece';if(old!==null)$('h1')?.focus({preventScroll:true});watchCards();tuck()};
- if(old!==null&&!instant&&document.startViewTransition&&!calm.matches){const v=document.startViewTransition(put);v.ready.catch(()=>{});v.finished.catch(()=>{}).finally(()=>$$('.card img').forEach(i=>i.style.viewTransitionName=''))}else put()}
+ if(old!==null&&!instant&&document.startViewTransition&&!calm.matches){const v=document.startViewTransition(put);v.ready.catch(()=>{});v.finished.catch(()=>{}).finally(()=>$$('.card img,.pcard img').forEach(i=>i.style.viewTransitionName=''))}else put()}
 addEventListener('hashchange',go);
-document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&'back' in a.dataset&&depth>0){e.preventDefault();history.back();return}if(a){forward=a.getAttribute('href')!==location.hash;if(!forward){scrollTo({top:0});$('#menu').close();$('#peek').close()}const im=a.closest('.card')&&$('img',a);if(im&&forward){const m=$('.shot img');if(m)m.style.viewTransitionName='none';im.style.viewTransitionName='piece'}return}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&'back' in a.dataset&&depth>0){e.preventDefault();history.back();return}if(a){forward=a.getAttribute('href')!==location.hash;if(!forward){scrollTo({top:0});$('#menu').close();$('#peek').close()}const im=a.closest('.card,.pcard')&&$('img',a);if(im&&forward){const m=$('.shot img');if(m)m.style.viewTransitionName='none';im.style.viewTransitionName='piece'}return}
  const b=e.target.closest('button');if(!b){if(e.target.id==='peek'||e.target.id==='menu')e.target.close();return}const s=b.dataset;if('again' in s)return location.reload();
  if(s.look){const x=myOrders().find(x=>x.r===s.look);if(x){look(x.r,x.p,true);scrollTo(0,0)}}if('other' in s){lookNo++;seenOrder=null;$('#tl').innerHTML='';$('#tf').hidden=false;$('#tf').elements.r.value='';mineUI();$('#tf').elements.r.focus()}
  if('rvs' in s)$('#rvs').scrollIntoView({behavior:calm.matches?'auto':'smooth'});if('allrv' in s){$$('#rvs li[hidden]').forEach(x=>x.hidden=false);b.parentNode.remove()}
  if('share' in s){const l=$('span',b),ln=shareUrl(where()[1].slice(2));if(navigator.share)navigator.share({title:document.title,url:ln}).catch(()=>{});else navigator.clipboard?.writeText(ln).then(()=>{l.textContent=u().copied;setTimeout(()=>l.textContent=u().share,1800)}).catch(()=>{})}
  if('search' in s){if(!$('#q')){forward=instant=true;location.hash=to('shop');go();instant=false}scrollTo(0,0);$('#q').focus()}if('menu' in s)$('#menu').showModal();if('close' in s)b.closest('dialog').close();if(s.peek)peek(s.peek);
  if(s.now){$('#peek').close();openSheet([s.now])}
- if(s.add){addCart(s.add);fly(b.closest('dialog')?$('#peek .strip img'):$('.shot img'));b.innerHTML=ic(I.ok)+u().added;clearTimeout(b._t);b._t=setTimeout(()=>b.innerHTML=ic(I.plus)+u().add,1600)}
+ if(s.add){addCart(s.add);fly(b.closest('dialog')?$('#peek .strip img'):b.closest('.pcard')?.querySelector('img')||$('.shot img'));b.innerHTML=ic(I.ok)+u().added;clearTimeout(b._t);b._t=setTimeout(()=>{b.innerHTML=b.classList.contains('padd')?`${u().add} — ${b.dataset.price}`:ic(I.plus)+u().add},1600)}
  if(s.try){const lc=liveCats(),kind=id=>Math.min(2,lc.indexOf(catOf(id)));s.try.split(',').forEach(id=>{const k=SET.findIndex(l=>kind(l[0])===kind(id));if(k<0)return;if(!SET[k].includes(id))SET[k].unshift(id);pick[k]=SET[k].indexOf(id)});used=true;forward=true;location.hash=to()}
  if(b.classList.contains('shot'))b.classList.toggle('z',!b.classList.contains('z')&&(aim(b,e),true));
  if('more' in s){const n=shown;shown+=STEP;results();$$('.card a')[n]?.focus({preventScroll:true});tuck()}
