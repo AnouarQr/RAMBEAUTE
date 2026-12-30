@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "node dev.js",
+    "copy:products": "node scripts/copy-products.js",
     "test": "node tests/orders.test.js && node tests/panel.test.js && node tests/scale.test.js && node tests/life.test.js && node tests/track.test.js && node tests/reviews.test.js && node tests/beauty.test.js"
   },
   "devDependencies": {

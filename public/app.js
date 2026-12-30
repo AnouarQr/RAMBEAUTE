@@ -20,8 +20,8 @@ $('#app').innerHTML=header(rest)+(body??`<main><section class="look n${SET.lengt
 <div class="say"><h1 tabindex="-1">${t.h}</h1><p>${t.p}</p></div>
 <div class="tiles">${SET.map((s,k)=>`<button class="tile ${k?'':'w'}" data-k="${k}"><img src="${SHOTS[s[pick[k]]][0]}" alt=""><span class="tag"><span></span><span class="sw">${SWAP}</span></span></button>`).join('')}</div>
 <div class="pay"><ul id="items"></ul><p>${t.total}<b id="sum"></b></p><button class="b o" data-mix>${ic(I.mix)}${t.mix}</button><button class="b k" id="buy">${ic(I.bag)}${t.order}</button></div></section>
-${catRow(MAIN,u().byCat)}${homeGoods()}
-${homeWide()}${catRow(BEAUTY,u().beauty)}${homeBeauty()}
+${homeGoods()}
+${homeBanners()}${catRow(ORDER,u().byCat)}
 <section class="how"><h2>${t.how}</h2><ol>${t.steps.map((s,i)=>`<li>${STEPS[i]}${s}</li>`).join('')}</ol></section></main>`)+footer()+'<dialog id="sheet" aria-labelledby="sh"></dialog><dialog id="peek" aria-labelledby="pkh"></dialog>';badge();if(body===null){labels();bind()}else{stop();results()}}
 function labels(){ids().forEach((id,k)=>{const e=$(`.tile[data-k="${k}"]`);$('.tag span',e).innerHTML=`<b>${name(id)}</b>${money(P[id][2])}`;e.setAttribute('aria-label',`${t.change} ${t.cats[catOf(id)]}: ${name(id)}, ${money(P[id][2])}`)});$('#items').innerHTML=ids().map(id=>`<li><span>${name(id)}</span><b>${money(P[id][2])}</b></li>`).join('');$('#sum').textContent=money(ids().reduce((s,i)=>s+P[i][2],0));$('#buy').disabled=!SET.length}
 function swap(k,to,dir=1){const n=SET[k].length;to=(to+n)%n;if(to===pick[k])return;pick[k]=to;const e=$(`.tile[data-k="${k}"]`);if(!e)return;$$('.out',e).forEach(x=>x.remove());const old=$('img',e),im=new Image();im.alt='';im.src=`${SHOTS[SET[k][to]][0]}`;e.style.setProperty('--d',dir*100+'%');

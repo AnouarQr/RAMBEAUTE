@@ -50,6 +50,15 @@ A change shows in the shop within about a minute.
 
 **Telegram message for each new order (optional):** create a Telegram bot, then add `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` in Vercel. The alert includes the customer's name, city, order number and total; it does not include their phone or street address.
 
+## Copy your products to the client's Supabase project
+This copies the products and their Supabase-stored photos from this computer's `.env.local` project into the project in `.env.client.local`. It replaces only the client product catalog. Client settings, orders, and storage files are left untouched. The script refuses to run if the client has reviews linked to its current catalog.
+
+1. Make sure both Supabase projects have the same schema through `supabase/9-cosmetics-electronics-only.sql`, and that the client's `photos` storage bucket exists. In the CLIENT project's SQL Editor, temporarily grant product writes to the service role with `GRANT INSERT, UPDATE, DELETE ON public.products TO service_role;` (the normal setup only grants it read access).
+2. Copy `.env.client.example` to `.env.client.local` in this folder, then fill in the client's `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Do not paste or commit either project's secret key.
+3. Preview the source and destination without changing data: `npm run copy:products`.
+4. After checking the printed source and client project hosts and product counts, apply with `npm run copy:products -- --apply --confirm-target CLIENT-PROJECT.supabase.co`, replacing the host with the exact client host printed by the dry run.
+5. Check the client shop and admin. The script copies the large and card-sized variants for photos stored in the source project's `photos` bucket; static `img/...` paths and other external photo URLs are left as they are. After verifying the transfer, remove the temporary write permission with `REVOKE INSERT, UPDATE, DELETE ON public.products FROM service_role;`.
+
 ## Before real customers
 - [ ] Real products, prices and photos. The current ones are samples.
 - [ ] The client's WhatsApp number, phone and Instagram, in `/admin` > Site.
