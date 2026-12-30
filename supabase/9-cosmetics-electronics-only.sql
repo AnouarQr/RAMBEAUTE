@@ -2,6 +2,10 @@
 -- Order items are snapshots, so historical orders remain unchanged.
 -- Run after 8-together.sql. Safe to run again.
 do $$ begin
+  update public.settings
+  set data = data - 'wide_photo' - 'wide_ar' - 'wide_fr'
+  where data->>'wide_photo' in ('img/wide.webp', '/img/wide.webp');
+
   if exists (
     select 1 from pg_constraint
     where conrelid = 'public.products'::regclass
@@ -10,7 +14,8 @@ do $$ begin
   ) then return; end if;
 
   update public.settings
-  set data = data || '{"wide_product": "s1"}'::jsonb
+  set data = (data - 'wide_photo' - 'wide_ar' - 'wide_fr')
+    || '{"wide_product": "s1"}'::jsonb
   where data->>'wide_product' in (
     select id from public.products where category between 5 and 8
   );
